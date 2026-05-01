@@ -1,0 +1,9 @@
+# Nainstalovat pres: pip install -r requirements.txt
+# Potrebuje CUDA-enabled GPU (doporuceno 12+ GB VRAM pro 10L model)
+torch>=2.0
+torchaudio>=2.0
+auraloss>=0.3.0
+numpy>=1.23
+scipy>=1.10
+soundfile>=0.12
+tqdm>=4.65
