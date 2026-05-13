@@ -7,9 +7,11 @@ Kombinuje dvě loss funkce:
 
 Checkpoint se ukládá podle val_esr (ne val_loss) — val_loss je mix ESR+STFT
 a při warmupovém nárůstu alpha by se zdál uměle nízký v raných epochách.
-
+python train.py --run_name LANEY_5L_TESTIKOS --data_dir DATASET_LANEY_ALIGNED --layers 5 --epochs 50 --batch_size 64 --taps_per_file 1024 --lr 5e-5 --esr_weight 0.3 --pre_emphasis 0.4  --lr_patience 25 --early_stop_patience 80
 Použití:
 python train.py {všechny parametry v kódu dole}
+
+
 """
 
 import argparse

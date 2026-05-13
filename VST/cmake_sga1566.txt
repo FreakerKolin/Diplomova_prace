@@ -1,0 +1,80 @@
+cmake_minimum_required(VERSION 3.22)
+project(SGA1566 VERSION 1.0.0)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# --- JUCE ---
+add_subdirectory("C:/JUCE/juce-8.0.12-windows/JUCE" JUCE)
+
+# --- Eigen3 (pro RTNeural Eigen backend) ---
+include(FetchContent)
+FetchContent_Declare(
+    Eigen3
+    GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
+    GIT_TAG 3.4.0
+    GIT_SHALLOW TRUE
+)
+set(EIGEN_BUILD_DOC OFF CACHE BOOL "" FORCE)
+set(BUILD_TESTING   OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(Eigen3)
+
+# --- RTNeural (Eigen backend — SIMD vektorizace) ---
+FetchContent_Declare(
+    RTNeural
+    GIT_REPOSITORY https://github.com/jatinchowdhury18/RTNeural.git
+    GIT_TAG main
+    GIT_SHALLOW TRUE
+)
+set(RTNEURAL_STL   OFF CACHE BOOL "Use STL backend for RTNeural"   FORCE)
+set(RTNEURAL_EIGEN ON  CACHE BOOL "Use Eigen backend for RTNeural" FORCE)
+FetchContent_MakeAvailable(RTNeural)
+
+# --- Audio Plugin ---
+juce_add_plugin(BlackstarMiniTCN
+    COMPANY_NAME             "DiplomovaPrace"
+    PLUGIN_MANUFACTURER_CODE Dplm
+    PLUGIN_CODE              SGA1
+    FORMATS                  VST3 Standalone
+    PRODUCT_NAME             "SGA1566"
+    IS_SYNTH                 FALSE
+    NEEDS_MIDI_INPUT         FALSE
+    NEEDS_MIDI_OUTPUT        FALSE
+    IS_MIDI_EFFECT           FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+)
+
+# --- Zdrojové soubory ---
+target_sources(BlackstarMiniTCN PRIVATE
+    src/PluginProcessor.cpp
+    src/PluginEditor.cpp
+    src/HybridAmpModel.cpp
+)
+
+# --- Embeddování modelu do binárky (juce_add_binary_data) ---
+juce_add_binary_data(ModelData
+    SOURCES
+        resources/model.json
+)
+
+# --- Linkování ---
+target_link_libraries(BlackstarMiniTCN
+    PRIVATE
+        ModelData
+        juce::juce_audio_utils
+        juce::juce_dsp
+        RTNeural
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_lto_flags
+        juce::juce_recommended_warning_flags
+)
+
+# --- JUCE definice ---
+target_compile_definitions(BlackstarMiniTCN
+    PUBLIC
+        JUCE_WEB_BROWSER=0
+        JUCE_USE_CURL=0
+        JUCE_VST3_CAN_REPLACE_VST2=0
+        JUCE_DISPLAY_SPLASH_SCREEN=0
+)

@@ -5,7 +5,7 @@ Použití: přepsat path (druhý řádek kódu)
 """
 import json, os
 
-path = "results/results_LANEY_7L_TEST_QUARANTINED.json"
+path = "results/results_LANEY_8L_IDMSMT_ONLY.json"
 r = json.load(open(path))
 hist = r.get("history", {})
 vl = hist.get("val_loss", [])
